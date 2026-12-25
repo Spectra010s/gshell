@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"gshell/internal/auth"
 	gshellSSH "gshell/internal/ssh"
@@ -23,6 +25,8 @@ var (
 	// version is the release version. It can be overridden at build time with
 	// -ldflags "-X gshell/cmd.version=<version>".
 	version = "2.0.0"
+
+	socksPort int
 )
 
 // getUI returns the shared UI, initialized after flags have been parsed.
@@ -47,6 +51,22 @@ var rootCmd = &cobra.Command{
 	SilenceUsage:  true,
 	SilenceErrors: true,
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if cmd.Flags().Changed("socks") {
+			if socksPort < 1 || socksPort > 65535 {
+				return fmt.Errorf("invalid socks port: %d", socksPort)
+			}
+			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
+			defer stop()
+
+			sshClient, err := connectCloudShell(ctx)
+			if err != nil {
+				return err
+			}
+			defer sshClient.Close()
+
+			return gshellSSH.ServeSocks(ctx, sshClient, socksPort, os.Stderr)
+		}
+
 		project, err := resolveProject()
 		if err != nil {
 			return err
@@ -66,6 +86,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&uiOpts.verbose, "verbose", false, "Show detailed output")
 	rootCmd.PersistentFlags().BoolVar(&uiOpts.noColor, "no-color", false, "Disable colored output")
 	rootCmd.PersistentFlags().StringVar(&projectFlag, "project", "", "Cloud Shell project to activate (defaults to GSHELL_PROJECT or saved config)")
+	rootCmd.Flags().IntVar(&socksPort, "socks", 1080, "Start a SOCKS5 proxy on this port in Cloud Shell")
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
