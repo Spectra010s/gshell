@@ -198,6 +198,18 @@ google-chrome --proxy-server="socks5://127.0.0.1:1080"
 curl --proxy socks5h://127.0.0.1:1080 https://example.com
 ```
 
+### `gshell -- <sshflags>`
+
+Passes flags straight through to `ssh` after gshell prepares the connection:
+
+```sh
+gshell -- -R 1080:127.0.0.1:1080
+gshell -- -o ServerAliveInterval=30
+gshell -- -L 8080:example.com:80
+```
+
+Requires `ssh` on `PATH`.
+
 ### `gshell config`
 
 ```sh
