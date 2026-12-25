@@ -67,6 +67,14 @@ var rootCmd = &cobra.Command{
 			return gshellSSH.ServeSocks(ctx, sshClient, socksPort, os.Stderr)
 		}
 
+		if i := cmd.ArgsLenAtDash(); i >= 0 {
+			connInfo, err := prepareCloudShell(cmd.Context())
+			if err != nil {
+				return err
+			}
+			return gshellSSH.ExecSSH(cmd.Context(), args[i:], connInfo)
+		}
+
 		project, err := resolveProject()
 		if err != nil {
 			return err
