@@ -6,6 +6,12 @@
 
 ---
 
+## Demo
+
+[![asciicast](https://asciinema.org/a/oelLQRcw6DTuaaL7.svg)](https://asciinema.org/a/oelLQRcw6DTuaaL7)
+
+---
+
 ## Features
 
 - **Interactive shell** — full PTY session with terminal resize
@@ -15,6 +21,7 @@
 - **Auth** — PKCE sign-in, account display, logout with server-side revocation
 - **Mount command** — print the `sshfs` command for your home directory
 - **Port forwarding** — bring a Cloud Shell port to your machine over the SSH connection
+- **SOCKS proxy** — use your own internet connection from Cloud Shell
 
 ---
 
@@ -173,6 +180,23 @@ gshell forward 3000:8080 9000:9001          # multiple forwards
 ```
 
 `--all-interfaces` listens on `0.0.0.0` instead of `127.0.0.1`.
+
+### `gshell --socks`
+
+Sends traffic from programs inside Cloud Shell out through your own internet
+connection, so it uses your residential IP.
+
+```sh
+gshell --socks          # proxy at 127.0.0.1:1080 in Cloud Shell
+gshell --socks 9090     # different port
+```
+
+Point a program at it:
+
+```sh
+google-chrome --proxy-server="socks5://127.0.0.1:1080"
+curl --proxy socks5h://127.0.0.1:1080 https://example.com
+```
 
 ### `gshell config`
 
