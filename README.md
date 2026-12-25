@@ -14,6 +14,7 @@
 - **Project** — activate a project inside the session, the same way `gcloud` does
 - **Auth** — PKCE sign-in, account display, logout with server-side revocation
 - **Mount command** — print the `sshfs` command for your home directory
+- **Port forwarding** — bring a Cloud Shell port to your machine over the SSH connection
 
 ---
 
@@ -159,6 +160,19 @@ notes.txt -> remote:~/notes.txt
 `--dry-run` output goes to stdout; progress goes to stderr, so
 `gshell cp ... 2>/dev/null` shows only results. Per-file lines for real
 transfers require `--verbose`.
+
+### `gshell forward`
+
+Makes a port running in Cloud Shell reachable from your machine. Each
+`<remote>:<local>` forwards a port in Cloud Shell to a port on your device.
+
+```sh
+gshell forward 3000:3000                    # Cloud Shell 3000 -> local 3000
+gshell forward 3000:8080                    # Cloud Shell 3000 -> local 8080
+gshell forward 3000:8080 9000:9001          # multiple forwards
+```
+
+`--all-interfaces` listens on `0.0.0.0` instead of `127.0.0.1`.
 
 ### `gshell config`
 
