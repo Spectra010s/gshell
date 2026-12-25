@@ -95,6 +95,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&uiOpts.noColor, "no-color", false, "Disable colored output")
 	rootCmd.PersistentFlags().StringVar(&projectFlag, "project", "", "Cloud Shell project to activate (defaults to GSHELL_PROJECT or saved config)")
 	rootCmd.Flags().IntVar(&socksPort, "socks", 1080, "Start a SOCKS5 proxy on this port in Cloud Shell")
+	rootCmd.Flags().Lookup("socks").NoOptDefVal = "1080"
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
