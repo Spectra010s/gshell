@@ -93,6 +93,16 @@ func ForwardLocal(ctx context.Context, connect func(context.Context) (*ssh.Clien
 		mu.Unlock()
 	}
 
+	var connMu sync.Mutex
+	var active []net.Conn
+	closeActive := func() {
+		connMu.Lock()
+		for _, c := range active {
+			c.Close()
+		}
+		connMu.Unlock()
+	}
+
 	var wg sync.WaitGroup
 
 	for i, l := range listeners {
@@ -105,9 +115,22 @@ func ForwardLocal(ctx context.Context, connect func(context.Context) (*ssh.Clien
 				if err != nil {
 					return
 				}
+				connMu.Lock()
+				active = append(active, local)
+				connMu.Unlock()
 				wg.Add(1)
 				go func() {
 					defer wg.Done()
+					defer func() {
+						connMu.Lock()
+						for i, c := range active {
+							if c == local {
+								active = append(active[:i], active[i+1:]...)
+								break
+							}
+						}
+						connMu.Unlock()
+					}()
 					c := getClient()
 					if c == nil {
 						say("failed to forward remote port %d: not connected", f.RemotePort)
@@ -200,10 +223,11 @@ func ForwardLocal(ctx context.Context, connect func(context.Context) (*ssh.Clien
 
 	<-ctx.Done()
 	closeAll()
-	wg.Wait()
+	closeActive()
 	if c := getClient(); c != nil {
 		c.Close()
 	}
+	wg.Wait()
 	return nil
 }
 
