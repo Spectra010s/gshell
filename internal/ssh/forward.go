@@ -79,7 +79,6 @@ func ForwardLocal(ctx context.Context, connect func(context.Context) (*ssh.Clien
 			return fmt.Errorf("failed to listen on %s: %w", f.localAddr(), err)
 		}
 		listeners = append(listeners, l)
-		say("Forwarding ports: remote %d <=> local %s", f.RemotePort, f.localAddr())
 	}
 
 	var current *ssh.Client
@@ -149,6 +148,10 @@ func ForwardLocal(ctx context.Context, connect func(context.Context) (*ssh.Clien
 			setClient(c)
 			if reconnected {
 				say("reconnected to cloud shell")
+			} else {
+				for _, f := range forwards {
+					say("Forwarding ports: remote %d <=> local %s", f.RemotePort, f.localAddr())
+				}
 			}
 
 			closed := make(chan struct{})
@@ -159,6 +162,7 @@ func ForwardLocal(ctx context.Context, connect func(context.Context) (*ssh.Clien
 
 			ticker := time.NewTicker(60 * time.Second)
 			lost := false
+			misses := 0
 			for {
 				select {
 				case <-ctx.Done():
@@ -169,8 +173,15 @@ func ForwardLocal(ctx context.Context, connect func(context.Context) (*ssh.Clien
 				case <-closed:
 					lost = true
 				case <-ticker.C:
-					ok, _, err := c.SendRequest("keepalive@openssh.com", true, nil)
-					lost = err != nil || !ok
+					// Cloud Shell's sshd answers REQUEST_FAILURE to this request;
+					// only a transport error means the connection is not responding.
+					_, _, err := c.SendRequest("keepalive@openssh.com", true, nil)
+					if err != nil {
+						misses++
+						lost = misses >= 3
+					} else {
+						misses = 0
+					}
 				}
 				if lost {
 					ticker.Stop()

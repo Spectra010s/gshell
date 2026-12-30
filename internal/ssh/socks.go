@@ -9,7 +9,6 @@ import (
 	"net"
 	"strconv"
 	"sync"
-	"time"
 
 	"golang.org/x/crypto/ssh"
 )
@@ -42,26 +41,6 @@ func ServeSocks(ctx context.Context, client *ssh.Client, port int, diag io.Write
 	}()
 
 	var wg sync.WaitGroup
-
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		ticker := time.NewTicker(60 * time.Second)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				ok, _, err := client.SendRequest("keepalive@openssh.com", true, nil)
-				if err != nil || !ok {
-					say("ssh connection lost")
-					cancel()
-					return
-				}
-			}
-		}
-	}()
 
 	for {
 		conn, err := listener.Accept()
