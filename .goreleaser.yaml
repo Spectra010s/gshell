@@ -44,6 +44,10 @@ changelog:
 release:
   name_template: "gshell {{ .Tag }}"
   header: |
-    ## Fixes
+    ## gshell v2.1.0
 
-    - report Cloud Shell quota and start failures instead of a downstream 500
+    gshell now ships a socks5 proxy for cloud shell.
+
+    run `gshell --socks` on your device, then point chrome or curl in cloud shell at `127.0.0.1:1080`. your traffic leaves through your own internet, so sites see your residential ip instead of google's.
+
+    you can also bring a port from cloud shell to your machine with `gshell forward 3000:3000`, and pass extra flags straight to ssh with `gshell -- <sshflags>`.
