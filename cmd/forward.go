@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -37,7 +38,11 @@ var forwardCmd = &cobra.Command{
 		ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 
-		return gshellSSH.ForwardLocal(ctx, connectCloudShell, forwards, os.Stderr)
+		err := gshellSSH.ForwardLocal(ctx, connectCloudShell, forwards, os.Stderr)
+		if ctx.Err() != nil {
+			fmt.Fprintln(os.Stderr)
+		}
+		return err
 	},
 }
 

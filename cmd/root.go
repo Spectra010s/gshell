@@ -64,7 +64,11 @@ var rootCmd = &cobra.Command{
 			}
 			defer sshClient.Close()
 
-			return gshellSSH.ServeSocks(ctx, sshClient, socksPort, os.Stderr)
+			err = gshellSSH.ServeSocks(ctx, sshClient, socksPort, os.Stderr)
+			if ctx.Err() != nil {
+				fmt.Fprintln(os.Stderr)
+			}
+			return err
 		}
 
 		if i := cmd.ArgsLenAtDash(); i >= 0 {
