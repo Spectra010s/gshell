@@ -24,7 +24,7 @@ var (
 
 	// version is the release version. It can be overridden at build time with
 	// -ldflags "-X gshell/cmd.version=<version>".
-	version = "2.0.0"
+	version = "dev"
 
 	socksPort int
 )
